@@ -182,7 +182,7 @@ class Golden:
             _check(S, cfg.mass_bits, False, "skipped mass")
             if trace:
                 log.append(dict(block=b, mx=mx, local_lo=lo, local_up=hi, E=E,
-                                e_lo=e_lo, e_up=e_up, S=S, Z=Z, W=W, skip=skip))
+                                e_lo=e_lo, e_up=e_up, S=S, Z=Z, W=W, skip=skip, A=[int(x) for x in A]))
         assert W > 0
         out = [int(x) for x in (A << cfg.out_frac) // W] if values is not None else None
         return dict(out=out, skipped=skipped, S=S, Z=Z, W=W, E=E, trace=log)
