@@ -1,0 +1,35 @@
+self-check: rebuilt attention differs from the model by at most 0.0e+00 (relative)
+self-check: replacement attention changes output probabilities by at most 5.0e-06
+context 1/16 done (26 s)
+context 2/16 done (57 s)
+context 3/16 done (82 s)
+context 4/16 done (109 s)
+context 5/16 done (136 s)
+context 6/16 done (162 s)
+context 7/16 done (188 s)
+context 8/16 done (213 s)
+context 9/16 done (240 s)
+context 10/16 done (267 s)
+context 11/16 done (294 s)
+context 12/16 done (322 s)
+context 13/16 done (349 s)
+context 14/16 done (376 s)
+context 15/16 done (405 s)
+context 16/16 done (433 s)
+
+Model: HuggingFaceTB/SmolLM2-135M   windows 16 x 512 tokens   positions 256+   value/key width 1
+Blocks and bytes are shares of the older blocks.
+
+method                      blocks   bytes    loss        rise vs int8  same top-1   omitted mean / worst
+original model                   -       -   2.157                   -           -
+int8 scores, no skipping         -       -   2.159                   -      100.0%
+our rule, eps 1%             24.8%   12.4%   2.159  -0.0001 +/- 0.0024       97.6%        0.43% /   0.99%
+  age, same blocks           24.8%   24.8%   2.202  +0.0427 +/- 0.0166       90.8%        5.80% /  99.90%
+  age, equal bytes           12.4%   12.4%   2.163  +0.0034 +/- 0.0051       94.4%        3.22% /  99.44%
+our rule, eps 5%             45.5%   22.7%   2.163  +0.0036 +/- 0.0038       95.9%        2.35% /   4.94%
+  age, equal bytes           22.7%   22.7%   2.179  +0.0198 +/- 0.0084       92.8%        6.16% /  99.38%
+
+Budget violations by our rule: 0
+EQUAL BYTES at our eps 1%: age loss minus our loss = +0.0035 +/- 0.0054 -> NO CLEAR DIFFERENCE
+EQUAL BYTES at our eps 5%: age loss minus our loss = +0.0162 +/- 0.0095 -> OUR RULE has lower loss
+saved bytes_results.json
