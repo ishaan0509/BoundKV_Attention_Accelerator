@@ -1,0 +1,87 @@
+{
+ "model": "HuggingFaceTB/SmolLM2-135M",
+ "text": "default",
+ "queries": 8640,
+ "sweep_queries": 2160,
+ "runs": 69120,
+ "mismatches": 0,
+ "violations": 0,
+ "rows": [
+  {
+   "setting": "no skipping",
+   "blocks_skipped": 0.0,
+   "bytes_saved": 0.0,
+   "cycles": 8388.045601851853,
+   "cycles_saved": 0.0
+  },
+  {
+   "setting": "eps 0.1%",
+   "blocks_skipped": 9.22645464674888,
+   "bytes_saved": 4.702985934000081,
+   "cycles": 8073.654629629629,
+   "cycles_saved": 3.7480837270700396
+  },
+  {
+   "setting": "eps 1%",
+   "blocks_skipped": 24.510868538837794,
+   "bytes_saved": 12.493885721196108,
+   "cycles": 7552.83900462963,
+   "cycles_saved": 9.95710606339374
+  },
+  {
+   "setting": "eps 5%",
+   "blocks_skipped": 42.59645710184888,
+   "bytes_saved": 21.712623782183073,
+   "cycles": 6936.57349537037,
+   "cycles_saved": 17.304055978916434
+  }
+ ],
+ "sweep": [
+  {
+   "latency": 0,
+   "cycles_no_skip": 8401.522685185186,
+   "saved": [
+    3.7554755423799158,
+    10.096813909780133,
+    17.2699790034754
+   ]
+  },
+  {
+   "latency": 20,
+   "cycles_no_skip": 9403.46712962963,
+   "saved": [
+    3.838108569982246,
+    10.318977599328127,
+    17.649976326206318
+   ]
+  },
+  {
+   "latency": 50,
+   "cycles_no_skip": 10906.383796296297,
+   "saved": [
+    3.9335907117599267,
+    10.575686877915425,
+    18.08906175363062
+   ]
+  },
+  {
+   "latency": 100,
+   "cycles_no_skip": 13411.244907407407,
+   "saved": [
+    4.045171601263709,
+    10.875678573905411,
+    18.602179093145597
+   ]
+  },
+  {
+   "latency": 200,
+   "cycles_no_skip": 18420.96712962963,
+   "saved": [
+    4.177297563673477,
+    11.230906890545334,
+    19.2097752739437
+   ]
+  }
+ ],
+ "verdict": "PASS"
+}
