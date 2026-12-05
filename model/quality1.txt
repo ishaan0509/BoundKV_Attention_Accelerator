@@ -1,0 +1,50 @@
+rule check: 1548 decisions match real_test.py exactly
+self-check: rebuilt attention differs from the model by at most 0.0e+00 (relative)
+self-check: replacement attention changes output probabilities by at most 5.0e-06
+context 1/16 done (37 s)
+context 2/16 done (75 s)
+context 3/16 done (113 s)
+context 4/16 done (150 s)
+context 5/16 done (187 s)
+context 6/16 done (224 s)
+context 7/16 done (262 s)
+context 8/16 done (300 s)
+context 9/16 done (338 s)
+context 10/16 done (376 s)
+context 11/16 done (415 s)
+context 12/16 done (454 s)
+context 13/16 done (495 s)
+context 14/16 done (535 s)
+context 15/16 done (575 s)
+context 16/16 done (616 s)
+
+Model: HuggingFaceTB/SmolLM2-135M   windows 16 x 512 tokens   positions 256+ (long context)
+
+variant                      skipped    loss         vs original             vs int8   same top-1 as orig / int8
+original model                     -   2.157                   -                   -           100.0% /       -
+int8 scores, no skipping           -   2.159  +0.0028 +/- 0.0018                   -            97.3% /  100.0%
+int8 + skip, eps 0.1%           6.8%   2.159  +0.0025 +/- 0.0025  -0.0004 +/- 0.0018            97.3% /   97.7%
+int8 + skip, eps 1%            24.8%   2.159  +0.0027 +/- 0.0026  -0.0001 +/- 0.0024            97.5% /   97.6%
+int8 + skip, eps 5%            45.5%   2.163  +0.0064 +/- 0.0035  +0.0036 +/- 0.0038            96.5% /   95.9%
+int8 + skip 1%, first          31.6%   2.159  +0.0027 +/- 0.0027  -0.0001 +/- 0.0027            97.1% /   97.2%
+control: drop oldest           35.7%   4.407  +2.2508 +/- 0.2268  +2.2480 +/- 0.2269            43.3% /   43.0%
+
+All positions (including short context):
+  original model              skipped      -   loss 2.320
+  int8 scores, no skipping    skipped      -   loss 2.323
+  int8 + skip, eps 0.1%       skipped   6.6%   loss 2.322
+  int8 + skip, eps 1%         skipped  23.9%   loss 2.322
+  int8 + skip, eps 5%         skipped  44.0%   loss 2.325
+  int8 + skip 1%, first       skipped  31.2%   loss 2.323
+  control: drop oldest        skipped  32.6%   loss 4.034
+
+Worst omitted weight / budget violations:
+  int8 + skip, eps 0.1%         0.098% of limit 0.1%   violations 0
+  int8 + skip, eps 1%           0.988% of limit 1.0%   violations 0
+  int8 + skip, eps 5%           4.943% of limit 5.0%   violations 0
+  int8 + skip 1%, first         0.991% of limit 1.0%   violations 0
+  control: drop oldest        100.000% of limit 1.0%   violations 1420434
+
+SKIPPING: loss change at eps 1% vs int8 = -0.0001 +/- 0.0024 nats (limit 0.01) -> PASS
+INT8 SCORING: loss change vs original = +0.0028 +/- 0.0018 nats (limit 0.02) -> OK
+saved quality_results.json
