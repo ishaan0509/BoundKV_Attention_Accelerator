@@ -1,0 +1,6 @@
+sim_build_*/
+runs/
+__pycache__/
+results.xml
+*.vcd
+*.fst

@@ -1,0 +1,9 @@
+{
+  "DESIGN_NAME": "dot_product",
+  "VERILOG_FILES": ["dir::rtl/dot_product.v"],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 20,
+  "MAX_FANOUT_CONSTRAINT": 6,
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 40
+}
