@@ -28,8 +28,9 @@ VARIANTS = [
     ("int8 + skip, eps 5%",        "skip",   0.05,  False),
     ("int8 + skip 1%, first",      "skip",   0.01,  True),
     ("control: drop oldest",       "oldest", 0.01,  False),
+    ("control: keep first block",  "window", 0.01,  False),
 ]
-BASE, DECIDE = 1, 3
+CONTROLS = ("oldest", "window")           # same block count per query as the rule at eps 1%
 
 
 def skip_mask(s, eps, first=False):
@@ -106,19 +107,27 @@ def skip_mask(s, eps, first=False):
     return out
 
 
-def oldest_mask(count, NB):
-    """Skip the same number of blocks per query, but always the oldest ones."""
-    return np.arange(NB)[None, None, :] < count[..., None]
+def control_mask(count, NB, keep_first):
+    """Skip `count` [heads, T] blocks per query by age alone: the oldest ones, or,
+    with keep_first, the oldest ones after block 0 (first block plus recent window)."""
+    block = np.arange(NB)[None, None, :]
+    if not keep_first:
+        return block < count[..., None]
+    older = np.maximum((np.arange(count.shape[1]) + 1) // BS - 1, 0)
+    n = np.minimum(count, np.maximum(older - 1, 0)[None, :])
+    return (block >= 1) & (block <= n[..., None])
 
 
 class Run:
     """State shared with the replacement attention function."""
     def __init__(self, scales):
         self.scales = scales
+        self.matched = {}                         # layer -> blocks skipped by the rule, per query
         self.reset("int8", 0.0, False)
 
-    def reset(self, mode, eps, first):
-        self.mode, self.eps, self.first = mode, eps, first
+    def reset(self, mode, eps, first, record=False):
+        self.mode, self.eps, self.first, self.record = mode, eps, first, record
+        self.total = 0.0; self.queries = 0
         self.skipped = np.zeros(2); self.older = np.zeros(2)
         self.worst = 0.0; self.violations = 0
 
@@ -143,15 +152,20 @@ class Run:
         w = np.exp(s - s.max(-1, keepdims=True))
         w /= w.sum(-1, keepdims=True)
 
-        if self.mode in ("skip", "oldest"):
+        if self.mode == "skip" or self.mode in CONTROLS:
             NB = T // BS
-            mask = skip_mask(s, self.eps, self.first)
-            if self.mode == "oldest":
-                mask = oldest_mask(mask.sum(-1), NB)
+            if self.mode == "skip":
+                mask = skip_mask(s, self.eps, self.first)
+                if self.record:
+                    self.matched[module.layer_idx] = mask.sum(-1)
+            else:
+                mask = control_mask(self.matched[module.layer_idx], NB, self.mode == "window")
             blockw = w[:, :, :NB * BS].reshape(H, T, NB, BS).sum(-1)
             omitted = (blockw * mask).sum(-1)
             self.worst = max(self.worst, float(omitted.max()))
-            self.violations += int((omitted > self.eps + 1e-12).sum())
+            if self.mode == "skip":
+                self.violations += int((omitted > self.eps + 1e-12).sum())
+            self.total += float(omitted[:, HALF:].sum()); self.queries += omitted[:, HALF:].size
             nb = np.maximum((np.arange(T) + 1) // BS - 1, 0)
             for n, part in enumerate((slice(0, T), slice(HALF, T))):
                 self.skipped[n] += mask[:, part].sum()
@@ -210,9 +224,15 @@ def main():
     ap.add_argument("--text", help="plain text file (default: Python's documentation topics)")
     ap.add_argument("--contexts", type=int, default=16)
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--controls", action="store_true", help="shorter run: only the comparison rows")
     ap.add_argument("--out", default="quality_results.json")
     args = ap.parse_args()
 
+    global VARIANTS
+    if args.controls:
+        VARIANTS = [v for v in VARIANTS if v[0] not in ("int8 + skip, eps 0.1%", "int8 + skip, eps 5%")]
+    names = [v[0] for v in VARIANTS]
+    BASE, DECIDE = names.index("int8 scores, no skipping"), names.index("int8 + skip, eps 1%")
     import torch
     torch.manual_seed(0)
     check_against_reference(np.random.default_rng(5))
@@ -257,6 +277,7 @@ def main():
     loss = np.zeros((args.contexts, n, 2))        # context, variant, (all positions, long context)
     top_f = np.zeros(n); top_b = np.zeros(n); kl = np.zeros(n)
     skipped = np.zeros((n, 2)); older = np.zeros((n, 2)); worst = np.zeros(n); viol = np.zeros(n, int)
+    omitted_sum = np.zeros(n); omitted_n = np.zeros(n)
     t0 = time.time()
     for c in range(1, need):
         x = window(c); target = x[1:]
@@ -265,9 +286,10 @@ def main():
             if mode == "float":
                 lp = forward(model, x)
             else:
-                run.reset(mode, eps, first)
+                run.reset(mode, eps, first, record=(v == DECIDE))
                 lp = forward(model, x, run)
                 skipped[v] += run.skipped; older[v] += run.older
+                omitted_sum[v] += run.total; omitted_n[v] += run.queries
                 worst[v] = max(worst[v], run.worst); viol[v] += run.violations
             nll = -lp.gather(1, target[:, None])[:, 0]
             loss[c - 1, v] = nll.mean().item(), nll[HALF:].mean().item()
@@ -306,10 +328,12 @@ def main():
         sk = f"{100 * skipped[v, 0] / older[v, 0]:.1f}%" if older[v, 0] else "-"
         print(f"  {vn:27s} skipped {sk:>6s}   loss {mean[v, 0]:.3f}")
 
-    print("\nWorst omitted weight / budget violations:")
+    print("\nAttention weight left out (mean for positions %d+, worst anywhere):" % HALF)
     for v, (vn, mode, eps, _) in enumerate(VARIANTS):
-        if mode in ("skip", "oldest"):
-            print(f"  {vn:27s} {100 * worst[v]:7.3f}% of limit {eps:.1%}   violations {viol[v]}")
+        if mode == "skip" or mode in CONTROLS:
+            note = f"limit {eps:.1%}, violations {viol[v]}" if mode == "skip" else "control, has no limit"
+            print(f"  {vn:27s} mean {100 * omitted_sum[v] / max(omitted_n[v], 1):7.3f}%"
+                  f"   worst {100 * worst[v]:7.3f}%   ({note})")
 
     skip_cost, skip_err = delta(DECIDE, BASE)
     int8_cost, int8_err = delta(BASE, 0)
@@ -327,7 +351,8 @@ def main():
                "loss_per_window": loss.tolist(), "top1_vs_original": (100 * top_f / C).tolist(),
                "top1_vs_int8": (100 * top_b / C).tolist(), "kl_vs_original": (kl / C).tolist(),
                "skip_percent_all_long": (100 * skipped / np.maximum(older, 1)).tolist(),
-               "worst_omitted": worst.tolist(), "violations": viol.tolist()},
+               "worst_omitted": worst.tolist(), "violations": viol.tolist(),
+               "mean_omitted_long": (omitted_sum / np.maximum(omitted_n, 1)).tolist()},
               open(args.out, "w"), indent=1)
     print("saved", args.out)
 

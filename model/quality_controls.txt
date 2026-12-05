@@ -1,0 +1,47 @@
+rule check: 1548 decisions match real_test.py exactly
+self-check: rebuilt attention differs from the model by at most 0.0e+00 (relative)
+self-check: replacement attention changes output probabilities by at most 5.0e-06
+context 1/16 done (22 s)
+context 2/16 done (47 s)
+context 3/16 done (73 s)
+context 4/16 done (99 s)
+context 5/16 done (124 s)
+context 6/16 done (150 s)
+context 7/16 done (176 s)
+context 8/16 done (207 s)
+context 9/16 done (234 s)
+context 10/16 done (262 s)
+context 11/16 done (289 s)
+context 12/16 done (317 s)
+context 13/16 done (349 s)
+context 14/16 done (380 s)
+context 15/16 done (409 s)
+context 16/16 done (438 s)
+
+Model: HuggingFaceTB/SmolLM2-135M   windows 16 x 512 tokens   positions 256+ (long context)
+
+variant                      skipped    loss         vs original             vs int8   same top-1 as orig / int8
+original model                     -   2.157                   -                   -           100.0% /       -
+int8 scores, no skipping           -   2.159  +0.0028 +/- 0.0018                   -            97.3% /  100.0%
+int8 + skip, eps 1%            24.8%   2.159  +0.0027 +/- 0.0026  -0.0001 +/- 0.0024            97.5% /   97.6%
+int8 + skip 1%, first          31.6%   2.159  +0.0027 +/- 0.0027  -0.0001 +/- 0.0027            97.1% /   97.2%
+control: drop oldest           24.8%   4.185  +2.0281 +/- 0.1720  +2.0253 +/- 0.1718            46.9% /   46.6%
+control: keep first block      24.8%   2.202  +0.0455 +/- 0.0163  +0.0427 +/- 0.0166            91.1% /   90.8%
+
+All positions (including short context):
+  original model              skipped      -   loss 2.320
+  int8 scores, no skipping    skipped      -   loss 2.323
+  int8 + skip, eps 1%         skipped  23.9%   loss 2.322
+  int8 + skip 1%, first       skipped  31.2%   loss 2.323
+  control: drop oldest        skipped  23.9%   loss 3.913
+  control: keep first block   skipped  23.9%   loss 2.355
+
+Attention weight left out (mean for positions 256+, worst anywhere):
+  int8 + skip, eps 1%         mean   0.426%   worst   0.988%   (limit 1.0%, violations 0)
+  int8 + skip 1%, first       mean   0.728%   worst   0.991%   (limit 1.0%, violations 0)
+  control: drop oldest        mean  60.877%   worst 100.000%   (control, has no limit)
+  control: keep first block   mean   5.801%   worst  99.900%   (control, has no limit)
+
+SKIPPING: loss change at eps 1% vs int8 = -0.0001 +/- 0.0024 nats (limit 0.01) -> PASS
+INT8 SCORING: loss change vs original = +0.0028 +/- 0.0018 nats (limit 0.02) -> OK
+saved quality_controls.json
