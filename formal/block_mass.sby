@@ -1,0 +1,29 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 6
+cover: mode cover
+cover: depth 48
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -formal exp_rom.v
+read_verilog -formal exp_ref.v
+read_verilog -formal exp_weight.v
+read_verilog -formal -DFORMAL_MASS block_mass.v
+prep -top block_mass
+# turn the table (and small arrays) into plain logic, so their contents cannot be left free
+memory_map
+opt -fast
+
+[files]
+../rtl/exp_rom.v
+../rtl/exp_weight.v
+../rtl/block_mass.v
+exp_ref.v
+block_mass_formal.vh

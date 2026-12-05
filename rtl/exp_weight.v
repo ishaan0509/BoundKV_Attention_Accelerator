@@ -61,4 +61,7 @@ module exp_weight #(
             out_up_shift <= shift_up;
         end
     end
+`ifdef FORMAL_EXP
+`include "exp_weight_formal.vh"
+`endif
 endmodule

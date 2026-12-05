@@ -119,4 +119,7 @@ module block_mass #(
             end
         end
     end
+`ifdef FORMAL_MASS
+`include "block_mass_formal.vh"
+`endif
 endmodule

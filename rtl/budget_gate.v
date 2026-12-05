@@ -192,4 +192,7 @@ module budget_gate #(
             default: ;
         endcase
     end
+`ifdef FORMAL_GATE
+`include "budget_gate_formal.vh"
+`endif
 endmodule
