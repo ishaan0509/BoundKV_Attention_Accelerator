@@ -1,0 +1,31 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Token indices sequence length is longer than the specified maximum sequence length for this model (183888 > 8192). Running this sequence through the model will result in indexing errors
+self-check: rebuilt attention differs from the model by at most 0.0e+00 (relative)
+context 1/8 done (5 s)
+context 2/8 done (9 s)
+context 3/8 done (16 s)
+context 4/8 done (21 s)
+context 5/8 done (26 s)
+context 6/8 done (31 s)
+context 7/8 done (35 s)
+context 8/8 done (40 s)
+
+Model: HuggingFaceTB/SmolLM2-135M   layers 30   query samples 8640   head size 64
+
+Share of older value blocks skipped (worst true omitted weight in brackets)
+variant                                 eps 0.1%            eps 1.0%            eps 5.0%
+float scores, exact               9.2% ( 0.100%)     24.7% ( 1.000%)     44.2% ( 5.000%)
+int8 scores, exact                9.2% ( 0.100%)     24.7% ( 1.000%)     44.2% ( 4.999%)
+int8, 12-bit naive                0.5% ( 0.083%)     10.3% ( 0.954%)     34.5% ( 4.871%)
+int8, 12-bit block                5.8% ( 0.094%)     22.6% ( 0.975%)     43.4% ( 4.916%)
+int8, 16-bit naive                5.6% ( 0.094%)     22.3% ( 0.981%)     43.5% ( 4.943%)
+int8, 16-bit block                8.7% ( 0.098%)     24.4% ( 0.991%)     43.9% ( 4.942%)
+int8, 12-bit block, first         7.5% ( 0.097%)     30.8% ( 0.983%)     55.3% ( 4.927%)
+
+KV bytes saved, equal K and V widths (int8, 12-bit block): 2.7% at eps 0.1%, 10.6% at eps 1.0%, 20.3% at eps 5.0%
+Per layer at eps 1%: min 2.2%  median 21.9%  max 48.7%
+int8 vs float attention weights, total variation distance: mean 0.020  95th percentile 0.041
+Budget violations: 0
+
+GO/NO-GO: int8, 12-bit block at eps 1% skips 22.6% (need 15%) -> PASS
+saved results_book.json
