@@ -1,0 +1,83 @@
+self-check: rebuilt attention differs from the model by at most 0.0e+00 (relative)
+self-check: replacement attention changes output probabilities by at most 4.6e-06
+trial 1: usable 1/64 (24 s)
+trial 2: usable 2/64 (51 s)
+trial 3: usable 3/64 (79 s)
+trial 4: usable 4/64 (104 s)
+trial 5: usable 5/64 (131 s)
+trial 6: usable 6/64 (157 s)
+trial 7: usable 7/64 (183 s)
+trial 8: usable 8/64 (208 s)
+trial 9: usable 9/64 (234 s)
+trial 10: usable 10/64 (260 s)
+trial 11: usable 11/64 (286 s)
+trial 12: usable 12/64 (311 s)
+trial 13: usable 13/64 (337 s)
+trial 14: usable 14/64 (364 s)
+trial 15: usable 15/64 (391 s)
+trial 16: usable 16/64 (418 s)
+trial 17: usable 17/64 (445 s)
+trial 18: usable 18/64 (472 s)
+trial 19: usable 19/64 (500 s)
+trial 20: usable 20/64 (529 s)
+trial 21: usable 21/64 (557 s)
+trial 22: usable 22/64 (583 s)
+trial 23: usable 23/64 (609 s)
+trial 24: usable 24/64 (638 s)
+trial 25: usable 25/64 (668 s)
+trial 26: usable 26/64 (722 s)
+trial 27: usable 27/64 (766 s)
+trial 28: usable 28/64 (798 s)
+trial 29: usable 29/64 (833 s)
+trial 30: usable 30/64 (868 s)
+trial 31: usable 31/64 (897 s)
+trial 32: usable 32/64 (926 s)
+trial 33: usable 33/64 (957 s)
+trial 34: usable 34/64 (984 s)
+trial 35: usable 35/64 (1022 s)
+trial 36: usable 36/64 (1049 s)
+trial 37: usable 37/64 (1090 s)
+trial 38: usable 38/64 (1130 s)
+trial 39: usable 39/64 (1181 s)
+trial 40: usable 40/64 (1220 s)
+trial 41: usable 41/64 (1260 s)
+trial 42: usable 42/64 (1300 s)
+trial 43: usable 43/64 (1332 s)
+trial 44: usable 44/64 (1362 s)
+trial 45: usable 45/64 (1399 s)
+trial 46: usable 46/64 (1440 s)
+trial 47: usable 46/64 (1449 s)
+trial 48: usable 47/64 (1477 s)
+trial 49: usable 48/64 (1501 s)
+trial 50: usable 49/64 (1522 s)
+trial 51: usable 50/64 (1546 s)
+trial 52: usable 50/64 (1553 s)
+trial 53: usable 51/64 (1577 s)
+trial 54: usable 52/64 (1607 s)
+trial 55: usable 53/64 (1637 s)
+trial 56: usable 54/64 (1661 s)
+trial 57: usable 55/64 (1685 s)
+trial 58: usable 56/64 (1710 s)
+trial 59: usable 57/64 (1736 s)
+trial 60: usable 58/64 (1764 s)
+trial 61: usable 59/64 (1795 s)
+trial 62: usable 60/64 (1823 s)
+trial 63: usable 61/64 (1848 s)
+trial 64: usable 62/64 (1872 s)
+trial 65: usable 63/64 (1896 s)
+trial 66: usable 64/64 (1919 s)
+
+Model: HuggingFaceTB/SmolLM2-135M   trials 66
+Code recalled on all trials: original model 64/66, int8 scores 64/66
+
+Of the 64 trials int8 recalls, how many does each method still recall?
+method                  blocks        recalled     fact early / middle / late
+our rule, eps 1%         24.9%    64/64 (100.0%)     17/17 / 33/33 / 14/14
+  age, equal bytes       12.4%    49/64 ( 76.6%)     4/17 / 31/33 / 14/14
+our rule, eps 5%         45.4%    64/64 (100.0%)     17/17 / 33/33 / 14/14
+  age, equal bytes       22.7%    40/64 ( 62.5%)     0/17 / 26/33 / 14/14
+
+Budget violations by our rule: 0
+RECALL at our eps 1%: only ours right 15, only age right 0, p = 0.0001 -> OUR RULE keeps more facts
+RECALL at our eps 5%: only ours right 24, only age right 0, p = 0.0000 -> OUR RULE keeps more facts
+saved recall_results.json
