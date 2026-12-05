@@ -1,0 +1,15 @@
+exp table: bounds hold
+hand cases: pass
+block unit: 20000 blocks, local and alignment bounds hold
+bounds: 4000 queries, 20078 block steps, no violation; worst omitted share per limit: 0.0% -> 0.000%, 0.1% -> 0.097%, 1.0% -> 0.928%, 5.0% -> 4.724%, 20.0% -> 19.568%
+output: 600 queries without skipping, largest error 0.36 value steps (range -128..127)
+
+share of older blocks skipped on synthetic scores:
+arithmetic                          eps 0.1%    eps 1%    eps 5%
+earlier float rule, 12-bit block      22.73%    36.47%    50.34%
+golden, 0 guard bits                  18.57%    35.62%    50.19%
+golden, 2 guard bits                  27.38%    37.89%    51.26%
+golden, 4 guard bits                  28.98%    38.91%    51.88%
+golden, 6 guard bits                  29.39%    39.31%    51.90%
+
+ALL GOLDEN MODEL CHECKS PASSED

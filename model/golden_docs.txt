@@ -1,0 +1,34 @@
+self-check: rebuilt attention differs from the model by at most 0.0e+00 (relative)
+context 1/8 done (7 s)
+context 2/8 done (14 s)
+context 3/8 done (23 s)
+context 4/8 done (31 s)
+context 5/8 done (39 s)
+context 6/8 done (47 s)
+context 7/8 done (56 s)
+context 8/8 done (64 s)
+
+Model: HuggingFaceTB/SmolLM2-135M   query samples 8640   head size 64
+
+Share of older value blocks skipped (worst true omitted weight in brackets)
+row                                     eps 0.1%            eps 1.0%            eps 5.0%
+earlier float rule                6.6% ( 0.097%)     24.7% ( 0.976%)     45.8% ( 4.909%)
+golden model                     10.0% ( 0.097%)     26.6% ( 0.978%)     46.3% ( 4.921%)
+earlier float rule, first         8.1% ( 0.098%)     31.9% ( 0.979%)     55.8% ( 4.930%)
+golden model, first              13.8% ( 0.098%)     34.9% ( 0.986%)     56.6% ( 4.937%)
+
+Budget violations: golden 0, golden first 0
+Largest excess over the limit if measured with unrounded int8 scales: 0.0000%
+
+Output error, relative to exact attention on the same int8 data (median / 95th percentile):
+  no skip                            0.30% /    0.95%
+  eps 0.1%                           0.32% /    1.01%
+  eps 1.0%                           0.88% /    2.21%
+  eps 5.0%                           3.39% /    7.41%
+  against float model, eps 1.0%      4.89% /   23.08%
+
+Bits needed / provided: score 24/32, mass 24/29, value acc 31/37
+Head multipliers: M 32863..65487, PS 7..11
+
+GOLDEN MODEL: skips 26.6% at eps 1% (float rule 24.7%, allowed gap 2.0), violations 0, no-skip median error 0.30% (allowed 1.0%) -> PASS
+saved golden_results.json
