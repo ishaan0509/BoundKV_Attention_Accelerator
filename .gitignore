@@ -5,3 +5,5 @@ results.xml
 *.vcd
 *.fst
 model/book.txt
+model/real_queries.npz
+tb/obj_real/
