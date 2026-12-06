@@ -1,0 +1,23 @@
+{
+  "DESIGN_NAME": "boundkv_axi",
+  "VERILOG_FILES": [
+    "dir::rtl/dot_product.v",
+    "dir::rtl/score_scale.v",
+    "dir::rtl/exp_rom.v",
+    "dir::rtl/exp_weight.v",
+    "dir::rtl/block_mass.v",
+    "dir::rtl/budget_gate.v",
+    "dir::rtl/value_acc.v",
+    "dir::rtl/divider.v",
+    "dir::rtl/boundkv_top.v",
+    "dir::rtl/boundkv_axi.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 60,
+  "FP_CORE_UTIL": 35,
+  "PL_TARGET_DENSITY_PCT": 45,
+  "MAX_FANOUT_CONSTRAINT": 6,
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 40,
+  "RUN_POST_GPL_DESIGN_REPAIR": false
+}

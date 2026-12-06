@@ -1,0 +1,14 @@
+== value_acc_60: finished
+   time 125 min, peak OpenROAD memory 5.7 GB, results from: final
+   cells                 66949
+   cell area um2         573025
+   die area um2          1279960
+   setup slack typ ns    26.79
+   setup slack slow ns   18.68
+   hold slack ns         0.1178
+   slew violations       13352
+   cap violations        95
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0921

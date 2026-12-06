@@ -1,0 +1,12 @@
+{
+  "DESIGN_NAME": "budget_gate",
+  "VERILOG_FILES": [
+    "dir::rtl/exp_rom.v",
+    "dir::rtl/exp_weight.v",
+    "dir::rtl/budget_gate.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 25,
+  "FP_CORE_UTIL": 35,
+  "PL_TARGET_DENSITY_PCT": 45
+}

@@ -1,0 +1,10 @@
+{
+  "DESIGN_NAME": "value_acc",
+  "VERILOG_FILES": [
+    "dir::rtl/value_acc.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 60,
+  "FP_CORE_UTIL": 35,
+  "PL_TARGET_DENSITY_PCT": 45
+}

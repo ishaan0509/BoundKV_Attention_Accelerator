@@ -1,0 +1,11 @@
+== chip_60: STOPPED: OpenROAD used more than 14 GB (RAM + swap)
+   time 14 min, peak OpenROAD memory 14.0 GB, results from: 31-openroad-stamidpnr
+   cells                 89286
+   cell area um2         731654
+   die area um2          2035630
+   setup slack typ ns    -39.23
+   setup slack slow ns   5.125
+   hold slack ns         -67.24
+   slew violations       45189
+   cap violations        244
+   power W               0.02732

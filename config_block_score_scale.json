@@ -1,0 +1,10 @@
+{
+  "DESIGN_NAME": "score_scale",
+  "VERILOG_FILES": [
+    "dir::rtl/score_scale.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 25,
+  "FP_CORE_UTIL": 30,
+  "PL_TARGET_DENSITY_PCT": 40
+}

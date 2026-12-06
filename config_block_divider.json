@@ -1,0 +1,10 @@
+{
+  "DESIGN_NAME": "divider",
+  "VERILOG_FILES": [
+    "dir::rtl/divider.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 25,
+  "FP_CORE_UTIL": 25,
+  "PL_TARGET_DENSITY_PCT": 35
+}
