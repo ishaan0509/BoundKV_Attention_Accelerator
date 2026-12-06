@@ -7,3 +7,4 @@ results.xml
 model/book.txt
 model/real_queries.npz
 tb/obj_real/
+gls/out/
