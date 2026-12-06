@@ -1,0 +1,34 @@
+== divider_60: finished
+   time 2 min, peak OpenROAD memory 0.7 GB, results from: final
+   cells                 1386
+   cell area um2         1.082e+04
+   die area um2          36747
+   setup slack typ ns    34.75
+   setup slack slow ns   31.39
+   hold slack ns         0.1101
+   slew violations       107
+   cap violations        0
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0003956
+   cells clkdlybuf4s25_1 named fanout      37
+   cells clkdlybuf4s25_1 named input       69
+   cells clkdlybuf4s25_1 named output      20
+   cells dlygate4sd3_1 named hold          98
+
+== divider_60_nodly: finished
+   time 2 min, peak OpenROAD memory 0.7 GB, results from: final
+   cells                 1417
+   cell area um2         1.025e+04
+   die area um2          36747
+   setup slack typ ns    35.13
+   setup slack slow ns   31.75
+   hold slack ns         0.1081
+   slew violations       79
+   cap violations        0
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0003915
+   cells dlygate4sd3_1 named hold          98

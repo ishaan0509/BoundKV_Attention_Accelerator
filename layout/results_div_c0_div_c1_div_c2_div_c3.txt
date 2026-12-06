@@ -1,0 +1,75 @@
+== div_c0: finished
+   time 2 min, peak OpenROAD memory 0.7 GB, results from: final
+   cells                 1249
+   cell area um2         9479
+   die area um2          36747
+   setup slack typ ns    35.43
+   setup slack slow ns   32.13
+   hold slack ns         0.1088
+   slew violations       290
+     at typical corner   245
+     at slowest corner   290
+   cap violations        5
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0003774
+   slew violators by cell: a221o_2 66, mux2_1 60, a22o_2 38, nor2_2 30, a31o_2 16, a21oi_2 14
+   cells dlygate4sd3_1 named hold          97
+
+== div_c1: finished
+   time 2 min, peak OpenROAD memory 0.8 GB, results from: final
+   cells                 1249
+   cell area um2         9479
+   die area um2          36747
+   setup slack typ ns    35.43
+   setup slack slow ns   32.13
+   hold slack ns         0.1088
+   slew violations       290
+     at typical corner   245
+     at slowest corner   290
+   cap violations        5
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0003774
+   slew violators by cell: a221o_2 66, mux2_1 60, a22o_2 38, nor2_2 30, a31o_2 16, a21oi_2 14
+   cells dlygate4sd3_1 named hold          97
+
+== div_c2: finished
+   time 2 min, peak OpenROAD memory 0.7 GB, results from: final
+   cells                 1249
+   cell area um2         9479
+   die area um2          36747
+   setup slack typ ns    35.43
+   setup slack slow ns   32.13
+   hold slack ns         0.1088
+   slew violations       290
+     at typical corner   245
+     at slowest corner   290
+   cap violations        5
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0003774
+   slew violators by cell: a221o_2 66, mux2_1 60, a22o_2 38, nor2_2 30, a31o_2 16, a21oi_2 14
+   cells dlygate4sd3_1 named hold          97
+
+== div_c3: finished
+   time 2 min, peak OpenROAD memory 0.7 GB, results from: final
+   cells                 1249
+   cell area um2         9479
+   die area um2          36747
+   setup slack typ ns    35.43
+   setup slack slow ns   32.13
+   hold slack ns         0.1088
+   slew violations       290
+     at typical corner   245
+     at slowest corner   290
+   cap violations        5
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0003774
+   slew violators by cell: a221o_2 66, mux2_1 60, a22o_2 38, nor2_2 30, a31o_2 16, a21oi_2 14
+   cells dlygate4sd3_1 named hold          97

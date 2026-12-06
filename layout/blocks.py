@@ -11,6 +11,7 @@ import glob, json, os, re, shutil, signal, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXP = ["exp_rom", "exp_weight"]
+NODLY = ["sky130_fd_sc_hd__clkdlybuf4s*"]
 # name, source files (None = whole chip), core utilisation (%), time limit (min), clock (ns),
 # extra settings, memory limit (GB of RAM + swap used by OpenROAD)
 JOBS = [("divider", ["divider"], 25, 60, 25, {}, 14),
@@ -23,8 +24,20 @@ JOBS = [("divider", ["divider"], 25, 60, 25, {}, 14),
         ("chip_60", None, 35, 300, 60, {}, 14),
         ("value_acc_60", ["value_acc"], 35, 240, 60, {}, 14),
         # whole chip, 60 ns, with the step that ran out of memory switched off
-        ("chip_60_norepair", None, 35, 360, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False}, 14)]
-DEFAULT = ["chip_60_norepair"]
+        ("chip_60_norepair", None, 35, 360, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False}, 14),
+        # test: the repair step used clkdlybuf4s25_1 (a slow delay cell) as its fanout buffer.
+        # Ban that cell family for the resizer and compare with the plain run at the same clock.
+        ("divider_60", ["divider"], 25, 60, 60, {}, 14),
+        ("divider_60_nodly", ["divider"], 25, 60, 60, {"EXTRA_EXCLUDED_CELLS": NODLY}, 14),
+        # same conditions as the chip run (post-placement repair off), then the ban, then bigger margins
+        ("div_c0", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False}, 14),
+        ("div_c1", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "EXTRA_EXCLUDED_CELLS": NODLY}, 14),
+        ("div_c2", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "EXTRA_EXCLUDED_CELLS": NODLY,
+                                             "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 30}, 14),
+        ("div_c3", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "EXTRA_EXCLUDED_CELLS": NODLY,
+                                             "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 50, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 50}, 14),
+        ("value_acc_60_nodly", ["value_acc"], 35, 240, 60, {"EXTRA_EXCLUDED_CELLS": NODLY}, 14)]
+DEFAULT = ["div_c0", "div_c1", "div_c2", "div_c3"]
 ROWS = [("cells", "design__instance__count__stdcell"),
         ("cell area um2", "design__instance__area__stdcell"),
         ("die area um2", "design__die__area"),
@@ -32,6 +45,8 @@ ROWS = [("cells", "design__instance__count__stdcell"),
         ("setup slack slow ns", "timing__setup__ws__corner:nom_ss_100C_1v60"),
         ("hold slack ns", "timing__hold__ws"),
         ("slew violations", "design__max_slew_violation__count"),
+        ("  at typical corner", "design__max_slew_violation__count__corner:nom_tt_025C_1v80"),
+        ("  at slowest corner", "design__max_slew_violation__count__corner:max_ss_100C_1v60"),
         ("cap violations", "design__max_cap_violation__count"),
         ("route DRC", "route__drc_errors"),
         ("Magic DRC", "magic__drc_error__count"),
@@ -84,6 +99,50 @@ def results(tag):
         return json.load(f).get("metrics", {}), os.path.basename(os.path.dirname(path))
 
 
+def cell_counts(tag, design):
+    """Counts of the delay-type cells in the final netlist, by instance-name class."""
+    path = os.path.join(ROOT, "runs", tag, "final", "nl", design + ".nl.v")
+    out = {}
+    if not os.path.exists(path):
+        return out
+    pat = re.compile(r"^\s*sky130_fd_sc_hd__(\w+)\s+(\S+)\s*\(")
+    with open(path, errors="replace") as f:
+        for line in f:
+            m = pat.match(line)
+            if m and m.group(1).startswith(("clkdlybuf", "dlygate", "dlymetal")):
+                key = f"{m.group(1)} named {re.sub(r'[0-9]+', '', m.group(2).lstrip(chr(92)))[:10]}"
+                out[key] = out.get(key, 0) + 1
+    return out
+
+
+def violator_types(tag, design):
+    """Which cell types have max-slew violations in the slowest corner (final timing report)."""
+    net = os.path.join(ROOT, "runs", tag, "final", "nl", design + ".nl.v")
+    reps = glob.glob(os.path.join(ROOT, "runs", tag, "*stapostpnr", "max_ss_100C_1v60", "checks.rpt"))
+    if not (os.path.exists(net) and reps):
+        return ""
+    inst, pat = {}, re.compile(r"^\s*sky130_fd_sc_hd__(\w+)\s+(\S+)\s*\(")
+    with open(net, errors="replace") as f:
+        for line in f:
+            m = pat.match(line)
+            if m:
+                inst[m.group(2)] = m.group(1)
+    row = re.compile(r"^(\S+)\s+(?:\((\S+)\)\s+)?([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+\(VIOLATED\)")
+    count, section = {}, None
+    with open(reps[0], errors="replace") as f:
+        for line in f:
+            t = line.strip().lower()
+            if t in ("max slew", "max capacitance", "max fanout"):
+                section = t
+                continue
+            m = row.match(line.strip())
+            if m and section == "max slew":
+                ct = inst.get(m.group(1).rsplit("/", 1)[0], "unknown")
+                count[ct] = count.get(ct, 0) + 1
+    top = sorted(count.items(), key=lambda kv: -kv[1])[:6]
+    return "   slew violators by cell: " + ", ".join(f"{k} {v}" for k, v in top)
+
+
 def run_job(name, files, util, minutes, clock, extra, mem_gb):
     tag = "block_" + name
     command = ["librelane", "--run-tag", tag, "--overwrite", write_config(name, files, util, clock, extra)]
@@ -122,6 +181,19 @@ def run_job(name, files, util, minutes, clock, extra, mem_gb):
         if key in data:
             v = data[key]
             lines.append(f"   {label:22s}{v:.4g}" if isinstance(v, float) else f"   {label:22s}{v}")
+    design = files[-1] if files else "boundkv_axi"
+    vt = violator_types(tag, design)
+    if vt:
+        lines.append(vt)
+    for key, n in sorted(cell_counts(tag, design).items()):
+        lines.append(f"   cells {key:34s}{n}")
+    if "EXTRA_EXCLUDED_CELLS" in extra:
+        try:
+            with open(os.path.join(ROOT, "runs", tag, "resolved.json")) as f:
+                if "EXTRA_EXCLUDED_CELLS" not in json.load(f):
+                    lines.append("   WARNING: EXTRA_EXCLUDED_CELLS is not a setting of this LibreLane version")
+        except OSError:
+            lines.append("   (resolved.json not found: cannot confirm the setting was used)")
     return "\n".join(lines)
 
 

@@ -1,0 +1,16 @@
+{
+  "DESIGN_NAME": "divider",
+  "VERILOG_FILES": [
+    "dir::rtl/divider.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 60,
+  "FP_CORE_UTIL": 25,
+  "PL_TARGET_DENSITY_PCT": 35,
+  "RUN_POST_GPL_DESIGN_REPAIR": false,
+  "EXTRA_EXCLUDED_CELLS": [
+    "sky130_fd_sc_hd__clkdlybuf4s*"
+  ],
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 50,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 50
+}

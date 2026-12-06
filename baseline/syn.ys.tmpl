@@ -1,0 +1,6 @@
+read_verilog -sv DIR/*.v
+hierarchy -check -top boundkv_axi
+synth -flatten -top boundkv_axi
+abc -g AND,NAND,OR,NOR,XOR,XNOR,MUX
+opt_clean -purge
+tee -o DIR/stat.txt stat

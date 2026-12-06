@@ -8,3 +8,7 @@ model/book.txt
 model/real_queries.npz
 tb/obj_real/
 gls/out/
+*.gds
+sim_build*/
+obj_*/
+*.vvp
