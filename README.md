@@ -153,7 +153,8 @@ The die is about 1.43 mm on each side. A 200 µm window, then a 40 µm window th
 The repair step that fixes slew and capacitance ran out of memory on the whole chip, so it was switched
 off for this layout. That is why violations remain. We found that the tool had chosen a slow delay-buffer
 cell (`clkdlybuf4s25_1`) for 12,224 fanout buffers, and that these account for many of the slew violations.
-Power is not reported, because the tool's estimates for the whole chip and for one block disagreed.
+Power is measured from real activity and is in section 10.1. The tool's own default-activity guess for the whole chip
+(about 26 mW) is roughly twice the measured 11.5 to 14.1 mW. Earlier whole-chip and single-block estimates disagreed, so we did not report them.
 
 ### 8.1 Trying to fix the slew violations
 
@@ -230,6 +231,43 @@ So the skip decision costs roughly 3% of the cells (76 to 84 of 7,922 flip-flops
 `baseline/`. It is not a separate dense-attention design: it keeps the exponent unit, block totals and
 normaliser. It has been synthesized, not simulated.
 
+### 10.1 Energy per query, from real activity
+
+Estimating power with a default guess is unreliable, so we measured it. We simulated the **laid-out gate-level netlist** on
+real queries at the 60 ns clock the layout was built for, recorded how often every net switches, and gave that activity,
+the routed-wire parasitics and the SKY130 typical-corner library to OpenROAD's power report. All 274,173 pin
+activities were matched to the activity file. Each query was run with the skip limit at 0, 1% and 5%.
+
+Six real queries from the SmolLM2-135M set were used, taken at evenly spaced ranks of how much they skip, out of 600 queries
+with at least 256 tokens. They are a spread from "skips almost nothing" to "skips almost everything", not a random sample.
+
+| Query | Tokens | Blocks skipped (1% / 5%) | Cycles saved (1% / 5%) | Power at limit 0, then 5% | Energy saved (1% / 5%) |
+|---|---|---|---|---|---|
+| 0 | 378 | 0 / 1 | 0% / 1.7% | 14.0 mW, 14.0 mW | 0% / 1.7% |
+| 1 | 290 | 2 / 4 | 4.2% / 8.4% | 13.8 mW, 13.4 mW | 5.6% / 11.0% |
+| 2 | 402 | 3 / 6 | 4.8% / 9.6% | 14.1 mW, 13.6 mW | 6.8% / 12.7% |
+| 3 | 306 | 7 / 10 | 14.1% / 20.1% | 13.5 mW, 12.5 mW | 18.4% / 25.9% |
+| 4 | 321 | 18 / 18 | 34.8% / 34.8% | 13.8 mW, 11.5 mW | 45.5% / 45.5% |
+| 5 | 510 | 23 / 29 | 29.8% / 37.6% | 14.1 mW, 11.5 mW | 38.7% / 49.0% |
+| **mean of the six** | | | 14.6% / 18.7% | | **19.2% / 24.3%** |
+| **median of the six** | | | 9.4% / 14.8% | | **12.6% / 19.3%** |
+
+- Power while computing is 11.5 to 14.1 mW. It drops by up to 18% when blocks are skipped, and the run also gets shorter,
+  so **energy falls faster than cycles**.
+- Leakage is about 1 µW at this corner, so almost all of it is switching and internal power.
+- The saving depends strongly on the query: from none to about half. The best cases (queries 4 and 5) are not typical.
+- The full numbers are in `power/results_real_queries.csv`.
+
+What these numbers do not include:
+
+- **Off-chip memory.** This is the chip core only. Reading 70% to 90% fewer value bytes (queries 5 and 4) probably saves
+  more energy in the memory than in the core, but we did not measure that.
+- **A true no-skip chip.** The "limit 0" run still contains the skip-decision logic (about 3% of the cells, section 10),
+  so a real no-skip chip would use a little less power and the savings above are slightly overstated.
+- **Glitches.** The gate-level simulation has zero delays, so glitch power is missing and real power would read higher.
+- **Other conditions.** One corner (25 °C, 1.8 V), six queries, one model, one text, and the layout without the repair step
+  that ran out of memory (the slew and capacitance violations of section 8 are still there).
+
 ## 11. Repository map
 
 | Folder | Contents |
@@ -243,6 +281,7 @@ normaliser. It has been synthesized, not simulated.
 | `layout/` | LibreLane runner (`blocks.py`) and the GDSII picture script |
 | `gls/` | Gate-level simulation of the laid-out netlist |
 | `baseline/` | Budget gate with skipping switched off, and the synthesis comparison |
+| `power/` | Power from real-query activity: scripts and `results_real_queries.csv` |
 | `docs/` | Notebook notes (PDF) and the pictures used above |
 
 The 154 MB GDSII file is not stored here. It is produced by the layout run in section 12.
@@ -275,6 +314,15 @@ bash gls/run_gls.sh
 bash gls/init_gls.sh final
 ```
 
+Power (about 4 to 5 minutes per run; needs about 1.5 GB of free disk for each run's activity file, which is deleted afterwards).
+Step 1 runs in a normal terminal with numpy, the rest in the LibreLane shell:
+
+```bash
+python3 power/make_images.py          # choose 6 real queries and write their memory images
+bash power/run_power.sh test          # short test: checks that OpenROAD reads the activity
+bash power/run_power.sh all           # every query at limits 0, 1% and 5%  (IDS="5" for one query)
+```
+
 Layout (inside the LibreLane shell, from the repository root; the whole chip takes about 5 hours and
 about 9 GB of memory):
 
@@ -297,7 +345,8 @@ complete layout that passes DRC and LVS and meets timing in all nine analysis co
 - **Silicon.** Nothing was fabricated or measured. Speed (about 20 MHz) is an estimate from one run.
 - **A clean layout.** Slew and capacitance violations remain, and the hold margin is thin (+0.021 ns). On single blocks a repair
   after global routing halves the slew violations at about +14% area (section 8.1); the whole chip was not re-run with it.
-- **Power.** No trustworthy figure.
+- **Power at scale.** Power is measured on six real queries at one corner with zero-delay simulation (section 10.1),
+  for the chip core only. Off-chip memory and glitch power are not included.
 - **Timing at speed in simulation.** The gate-level check uses zero delays and 6 queries, and is not a proof.
 - **A broad model result.** One small model (SmolLM2-135M), short contexts (512 tokens), two texts.
 - **Large savings.** About 12.5% of bytes and 10% of cycles at ε = 1%. Keys are always read.

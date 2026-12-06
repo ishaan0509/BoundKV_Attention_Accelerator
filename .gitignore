@@ -12,3 +12,7 @@ gls/out/
 sim_build*/
 obj_*/
 *.vvp
+power/out/*.vcd
+power/out/*.vvp
+power/out/img_*.hex
+power/out/primitives_init0.v
