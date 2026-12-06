@@ -155,6 +155,52 @@ off for this layout. That is why violations remain. We found that the tool had c
 cell (`clkdlybuf4s25_1`) for 12,224 fanout buffers, and that these account for many of the slew violations.
 Power is not reported, because the tool's estimates for the whole chip and for one block disagreed.
 
+### 8.1 Trying to fix the slew violations
+
+A signal that switches too slowly is a "slew violation". We tested repair settings on single blocks first,
+because a whole-chip run takes about 5 hours. **These are block results. The whole chip was not re-run with them.**
+
+The repair step that runs after global routing, with a bigger safety margin, on the small block `divider`
+(1,249 cells without it):
+
+| Safety margin | Slew violations, slowest corner | Typical corner | Cell area |
+|---|---|---|---|
+| no repair | 290 | 245 | 9,479 µm² |
+| 10% | 238 | 22 | 9,656 µm² |
+| 30% | 210 | 11 | 9,689 µm² |
+| 50% | 75 | 0 | 9,842 µm² (+3.8%) |
+| 70% | 6 | 0 | 10,660 µm² (+12.5%) |
+| 90% | 0 | 0 | 15,110 µm² (+59%) |
+
+The same idea on the larger block `value_acc` (66,949 cells without it), at a 70% margin:
+
+| | Without | With 70% margin |
+|---|---|---|
+| Slew violations (worst corner) | 13,352 | 6,400 (−52%) |
+| Capacitance violations | 95 | 375 (worse) |
+| Cell area | 573,025 µm² | 651,370 µm² (+13.7%) |
+| Hold slack | 0.118 ns | 0.054 ns (still positive) |
+| Run time, peak memory | 125 min, 5.7 GB | 181 min, 6.1 GB |
+
+So the big win on the small block (−98%) shrank to −52% on the larger one, and it cost 13.7% more area. Of the 6,400
+that remain, 2,173 are above the cell library's own 1.5 ns limit, and the worst is 8.2 ns.
+
+**Why the repair falls short.** We counted slew violators at the typical corner after each stage of the `value_acc` run:
+
+| After | Wires used | Violators |
+|---|---|---|
+| global placement | estimated | 31,594 |
+| clock tree and timing repair | estimated | 27,593 then 26,074 |
+| the repair after global routing | estimated | **628** |
+| detailed routing (final) | real routed wires | **3,067** |
+
+The repair works well against its own wire estimates (26,074 down to 628). Real routed wires then push the count back
+up to 3,067. The LibreLane version we used has no repair step after detailed routing, so the tool cannot see this.
+
+Smaller findings: banning the slow `clkdlybuf` delay cells lowered the `divider` result from 107 to 79 violations and
+cut its area by 5%. Two of our tests showed nothing, because the settings never reached the step: they gave results
+identical to the digit, which is how we noticed. Changing the default analysis corner also had no effect on the repair.
+
 ## 9. Does the layout still behave like the Verilog?
 
 We ran the same random queries on the Verilog and on the netlist the layout tool produced, and compared
@@ -249,7 +295,8 @@ complete layout that passes DRC and LVS and meets timing in all nine analysis co
 **It does not show:**
 
 - **Silicon.** Nothing was fabricated or measured. Speed (about 20 MHz) is an estimate from one run.
-- **A clean layout.** Slew and capacitance violations remain, and the hold margin is thin (+0.021 ns).
+- **A clean layout.** Slew and capacitance violations remain, and the hold margin is thin (+0.021 ns). On single blocks a repair
+  after global routing halves the slew violations at about +14% area (section 8.1); the whole chip was not re-run with it.
 - **Power.** No trustworthy figure.
 - **Timing at speed in simulation.** The gate-level check uses zero delays and 6 queries, and is not a proof.
 - **A broad model result.** One small model (SmolLM2-135M), short contexts (512 tokens), two texts.

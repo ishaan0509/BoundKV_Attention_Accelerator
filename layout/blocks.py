@@ -36,8 +36,39 @@ JOBS = [("divider", ["divider"], 25, 60, 25, {}, 14),
                                              "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 30}, 14),
         ("div_c3", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "EXTRA_EXCLUDED_CELLS": NODLY,
                                              "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 50, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 50}, 14),
+        # div_c0..c3 turned out to be a null test: both repair steps were off, so the ban and the margins
+        # had nothing to act on (all four gave identical numbers). div_g* switch the repair after
+        # global routing ON (placement repair stays off, as on the chip). div_c1 is their baseline.
+        ("div_g1", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "RUN_POST_GRT_DESIGN_REPAIR": True,
+                                             "EXTRA_EXCLUDED_CELLS": NODLY}, 14),
+        ("div_g2", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "RUN_POST_GRT_DESIGN_REPAIR": True,
+                                             "EXTRA_EXCLUDED_CELLS": NODLY,
+                                             "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 30}, 14),
+        ("div_g3", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "RUN_POST_GRT_DESIGN_REPAIR": True,
+                                             "EXTRA_EXCLUDED_CELLS": NODLY,
+                                             "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 50, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 50}, 14),
+        ("div_g4", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "RUN_POST_GRT_DESIGN_REPAIR": True,
+                                             "EXTRA_EXCLUDED_CELLS": NODLY,
+                                             "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 70, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 70}, 14),
+        ("div_g5", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "RUN_POST_GRT_DESIGN_REPAIR": True,
+                                             "EXTRA_EXCLUDED_CELLS": NODLY,
+                                             "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 90, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 90}, 14),
+        # same switches on the biggest block run so far: does the repair after routing fit in memory
+        # and what does it cost in area? (compare with value_acc_60 in the earlier results files)
+        ("va_g70", ["value_acc"], 35, 240, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "RUN_POST_GRT_DESIGN_REPAIR": True,
+                                                "EXTRA_EXCLUDED_CELLS": NODLY,
+                                                "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 70, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 70}, 14),
+        ("va_g50", ["value_acc"], 35, 240, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "RUN_POST_GRT_DESIGN_REPAIR": True,
+                                                "EXTRA_EXCLUDED_CELLS": NODLY,
+                                                "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 50, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 50}, 14),
+        # repair run AT the slow corner (instead of a big margin at the typical corner)
+        ("div_s1", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "RUN_POST_GRT_DESIGN_REPAIR": True,
+                                             "EXTRA_EXCLUDED_CELLS": NODLY, "DEFAULT_CORNER": "nom_ss_100C_1v60"}, 14),
+        ("div_s2", ["divider"], 25, 60, 60, {"RUN_POST_GPL_DESIGN_REPAIR": False, "RUN_POST_GRT_DESIGN_REPAIR": True,
+                                             "EXTRA_EXCLUDED_CELLS": NODLY, "DEFAULT_CORNER": "nom_ss_100C_1v60",
+                                             "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30, "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 30}, 14),
         ("value_acc_60_nodly", ["value_acc"], 35, 240, 60, {"EXTRA_EXCLUDED_CELLS": NODLY}, 14)]
-DEFAULT = ["div_c0", "div_c1", "div_c2", "div_c3"]
+DEFAULT = ["div_s1", "div_s2"]
 ROWS = [("cells", "design__instance__count__stdcell"),
         ("cell area um2", "design__instance__area__stdcell"),
         ("die area um2", "design__die__area"),
@@ -187,13 +218,17 @@ def run_job(name, files, util, minutes, clock, extra, mem_gb):
         lines.append(vt)
     for key, n in sorted(cell_counts(tag, design).items()):
         lines.append(f"   cells {key:34s}{n}")
-    if "EXTRA_EXCLUDED_CELLS" in extra:
+    if extra:
         try:
             with open(os.path.join(ROOT, "runs", tag, "resolved.json")) as f:
-                if "EXTRA_EXCLUDED_CELLS" not in json.load(f):
-                    lines.append("   WARNING: EXTRA_EXCLUDED_CELLS is not a setting of this LibreLane version")
+                resolved = json.load(f)
+            for k, v in extra.items():
+                if k not in resolved:
+                    lines.append(f"   WARNING: {k} is not a setting of this LibreLane version")
+                elif resolved[k] != v:
+                    lines.append(f"   WARNING: {k} was set to {v} but the run used {resolved[k]}")
         except OSError:
-            lines.append("   (resolved.json not found: cannot confirm the setting was used)")
+            lines.append("   (resolved.json not found: cannot confirm the settings were used)")
     return "\n".join(lines)
 
 

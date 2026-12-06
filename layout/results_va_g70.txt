@@ -1,0 +1,18 @@
+== va_g70: finished
+   time 181 min, peak OpenROAD memory 6.1 GB, results from: final
+   cells                 80181
+   cell area um2         651370
+   die area um2          1279960
+   setup slack typ ns    27.91
+   setup slack slow ns   19.81
+   hold slack ns         0.05391
+   slew violations       6400
+     at typical corner   3067
+     at slowest corner   6400
+   cap violations        375
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.1224
+   slew violators by cell: buf_1 1806, mux2_1 1708, diode_2 536, mux4_2 262, a22o_2 169, clkbuf_2 152
+   cells dlygate4sd3_1 named hold          4219

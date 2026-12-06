@@ -1,0 +1,36 @@
+== div_g4: finished
+   time 2 min, peak OpenROAD memory 0.7 GB, results from: final
+   cells                 1439
+   cell area um2         1.066e+04
+   die area um2          36747
+   setup slack typ ns    35.43
+   setup slack slow ns   33.53
+   hold slack ns         0.03267
+   slew violations       6
+     at typical corner   0
+     at slowest corner   6
+   cap violations        0
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0003996
+   slew violators by cell: buf_1 4, a221o_2 2
+   cells dlygate4sd3_1 named hold          97
+
+== div_g5: finished
+   time 2 min, peak OpenROAD memory 0.7 GB, results from: final
+   cells                 2125
+   cell area um2         1.511e+04
+   die area um2          36747
+   setup slack typ ns    35.34
+   setup slack slow ns   34.98
+   hold slack ns         0.03876
+   slew violations       0
+     at typical corner   0
+     at slowest corner   0
+   cap violations        0
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.000545
+   slew violators by cell: 

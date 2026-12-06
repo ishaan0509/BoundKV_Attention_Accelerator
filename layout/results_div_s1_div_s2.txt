@@ -1,0 +1,37 @@
+== div_s1: finished
+   time 2 min, peak OpenROAD memory 0.7 GB, results from: final
+   cells                 1290
+   cell area um2         9656
+   die area um2          36747
+   setup slack typ ns    35.43
+   setup slack slow ns   32.04
+   hold slack ns         0.1046
+   slew violations       238
+     at typical corner   22
+     at slowest corner   238
+   cap violations        0
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0003801
+   slew violators by cell: a221o_2 56, a22o_2 39, buf_1 38, mux2_1 29, a31o_2 14, a21oi_2 11
+   cells dlygate4sd3_1 named hold          97
+
+== div_s2: finished
+   time 2 min, peak OpenROAD memory 0.8 GB, results from: final
+   cells                 1293
+   cell area um2         9689
+   die area um2          36747
+   setup slack typ ns    35.43
+   setup slack slow ns   32.06
+   hold slack ns         0.1042
+   slew violations       210
+     at typical corner   11
+     at slowest corner   210
+   cap violations        0
+   route DRC             0
+   Magic DRC             0
+   LVS errors            0
+   power W               0.0003811
+   slew violators by cell: a221o_2 55, a22o_2 39, buf_1 38, mux2_1 16, a21oi_2 10, a31o_2 9
+   cells dlygate4sd3_1 named hold          97
